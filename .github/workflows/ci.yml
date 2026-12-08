@@ -68,6 +68,7 @@ jobs:
 
           docker push "${IMAGE}:${TAG}"
   deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: image
     runs-on: ubuntu-latest
 
