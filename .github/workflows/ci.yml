@@ -22,7 +22,7 @@ jobs:
           --health-retries 5
 
     env:
-      DATABASE_URL: postgres://postgres:excuses123@localhost:5432/excuses
+      DATABASE_URL: postgres://postgres:wrong@localhost:5432/excuses
 
     steps:
       - uses: actions/checkout@v4
