@@ -92,3 +92,30 @@ jobs:
           done
 
           exit 1        
+  notify-ko:
+    needs: [test, image, deploy]
+    if: failure()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Notify Discord - failed
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -fsS -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"content\":\"❌ Echec du pipeline PoliceDuPangolin (sha ${GITHUB_SHA:0:7}) : ${RUN_URL}\"}"
+
+  notify-ok:
+    needs: [test, image, deploy]
+    if: success() && github.event_name == 'push'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Notify Discord - success
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          curl -fsS -X POST "${{ secrets.DISCORD_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"content\":\"✅ Deploiement reussi PoliceDuPangolin (sha ${GITHUB_SHA:0:7}) : ${RUN_URL}\"}"
